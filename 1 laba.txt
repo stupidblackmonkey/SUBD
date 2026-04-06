@@ -1,0 +1,74 @@
+CREATE TABLE GROUPS (
+    gruppa_aidi INT PRIMARY KEY,
+    nazvanie VARCHAR(20),
+    kurs INT
+);
+
+CREATE TABLE SUBJECTS (
+    predmet_aidi INT PRIMARY KEY,
+    nazvanie_predmeta VARCHAR(100),
+    chasy INT,
+    tip_kontrolya NVARCHAR(20)
+);
+
+CREATE TABLE STUDENTS (
+    student_aidi INT PRIMARY KEY IDENTITY(1,1),
+    familiya VARCHAR(20),
+    imya VARCHAR(20),
+    data_rozhdeniya DATE,
+    gruppa_aidi INT,
+    CONSTRAINT FK_Students_Groups FOREIGN KEY (gruppa_aidi) REFERENCES GROUPS(gruppa_aidi)
+);
+
+CREATE TABLE [PLAN] (
+    gruppa_aidi INT,
+    predmet_aidi INT,
+    PRIMARY KEY (gruppa_aidi, predmet_aidi),
+    CONSTRAINT FK_EDPlan_Subjects FOREIGN KEY (predmet_aidi) REFERENCES SUBJECTS(predmet_aidi),
+    CONSTRAINT FK_EDPlan_Groups FOREIGN KEY (gruppa_aidi) REFERENCES GROUPS(gruppa_aidi)
+);
+
+INSERT INTO GROUPS (gruppa_aidi, nazvanie, kurs) VALUES 
+(135, 'ПО135', 1),
+(235, 'ПО235', 2),
+(335, 'ПО335', 3);
+
+INSERT INTO SUBJECTS (predmet_aidi, nazvanie_predmeta, chasy) VALUES 
+(1, 'Физика', 200),
+(2, 'Математика', 120),
+(3, 'Основы алгоритмизации', 70),
+(4, 'Проектирование БД', 130),
+(5, 'Средства визуального программирования', 90),
+(6, 'Объектно-ориентированное программирование', 70);
+
+INSERT INTO STUDENTS (familiya, imya, data_rozhdeniya, gruppa_aidi) VALUES 
+('Федоренко', 'П.Р.', '1997-12-25', 135),
+('Зингел', 'О.', '1985-12-25', 135),
+('Савицкаян', 'Н.', '1987-09-22', 235),
+('Ковальчук', 'М.Е.', '1992-06-17', 235),
+('Ковриго', 'Т.Р.', '1992-05-13', 335),
+('Шарапо', 'Н.', '1992-08-14', 335);
+
+INSERT INTO [PLAN] (gruppa_aidi, predmet_aidi) VALUES 
+(135, 1), (135, 2),
+(235, 3), (235, 4),
+(335, 5), (335, 6);
+
+INSERT INTO GROUPS (gruppa_aidi, nazvanie, kurs) VALUES (134, 'ПО134', 1);
+
+UPDATE [PLAN] SET gruppa_aidi = 134 WHERE gruppa_aidi = 135;
+UPDATE STUDENTS SET gruppa_aidi = 134 WHERE gruppa_aidi = 135;
+
+DELETE FROM GROUPS WHERE nazvanie = 'ПО135';
+
+UPDATE SUBJECTS 
+SET chasy = chasy + 30 
+WHERE nazvanie_predmeta IN ('Средства визуального программирования', 'Объектно-ориентированное программирование');
+
+UPDATE SUBJECTS SET tip_kontrolya = 'Экзамен';
+UPDATE SUBJECTS SET tip_kontrolya = 'Зачет' WHERE nazvanie_predmeta = 'Основы алгоритмизации';
+
+SELECT * FROM STUDENTS;
+SELECT * FROM SUBJECTS;
+SELECT * FROM GROUPS;
+SELECT * FROM [PLAN];
